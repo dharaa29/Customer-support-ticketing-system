@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Ticket Portal | TicketFlow</title>
+    <style>
+        :root { --primary: #4b39b5; --accent: #00b894; --text: #2d3436; --bg: #fdfdff; }
+        body { font-family: 'Inter', sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+        
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 8%; background: white; border-bottom: 1px solid #f0f0f0; position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 22px; font-weight: 800; color: var(--primary); text-decoration: none; }
+        .nav-links { list-style: none; display: flex; gap: 30px; margin: 0; }
+        .nav-links a { text-decoration: none; color: #636e72; font-weight: 600; font-size: 14px; cursor: pointer; }
+
+        .hero { padding: 80px 8% 140px; text-align: center; background: #333 url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=2000') center/cover; color: white; position: relative; }
+        .hero::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); z-index: 1; }
+        .hero-content { position: relative; z-index: 2; }
+        .hero h1 { font-size: 44px; margin-bottom: 25px; text-transform: uppercase; }
+        .hero p { font-size: 16px; max-width: 900px; margin: 0 auto; line-height: 1.8; opacity: 0.9; }
+        
+        .portal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; max-width: 1200px; margin: -70px auto 60px; padding: 0 20px; position: relative; z-index: 3; }
+        .portal-card { background: white; padding: 45px 30px; border-radius: 8px; border: 1px solid #e0e0e0; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; transition: 0.3s; }
+        .portal-logo { font-size: 40px; margin-bottom: 15px; color: var(--primary); }
+        .btn-enter { background: var(--primary); color: white; border: none; padding: 12px 30px; border-radius: 4px; font-weight: 700; cursor: pointer; width: 100%; text-transform: uppercase; }
+
+        .about-section { padding: 80px 8%; max-width: 1000px; margin: 0 auto; text-align: center; }
+        .about-section h2 { color: var(--primary); font-size: 28px; margin-bottom: 20px; }
+        .about-section p { line-height: 1.8; color: #636e72; font-size: 16px; }
+
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index: 2000; }
+        .modal-content { background:white; padding:40px; border-radius:8px; width:90%; max-width:350px; position: relative; }
+        .close-x { position: absolute; right: 20px; top: 15px; font-size: 28px; cursor: pointer; color: #bbb; font-weight: bold; line-height: 1; }
+        .close-x:hover { color: #333; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+
+        footer { background: #fff; border-top: 3px solid var(--primary); padding: 40px 8%; text-align: center; }
+        .social-links { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+        .social-icon { width: 35px; height: 35px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; font-weight: bold; font-size: 16px; }
+
+        #toast { visibility: hidden; min-width: 250px; background: #333; color: #fff; text-align: center; border-radius: 4px; padding: 16px; position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 3000; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">CUSTOMER-TICKET.COM</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a onclick="openModal()">Sign In / Register</a></li>
+        </ul>
+    </nav>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1>CUSTOMER-TICKET PORTAL</h1>
+            <p>In order to streamline support requests and better serve you, we utilize a support ticket system. Every support request is assigned a unique ticket number which you can use to track the progress and responses online.</p>
+        </div>
+    </div>
+
+    <div class="portal-grid">
+        <div class="portal-card">
+            <div class="portal-logo">👤</div>
+            <h3>User Portal</h3>
+            <p>Report issues and track the status of your personal technical requests.</p>
+            <button class="btn-enter" onclick="openModal()">Access Portal</button>
+        </div>
+        <div class="portal-card">
+            <div class="portal-logo">🛡️</div>
+            <h3>Admin Portal</h3>
+            <p>Assign incoming tickets to staff and manage system-wide priorities.</p>
+            <button class="btn-enter" onclick="openModal()">Manage System</button>
+        </div>
+        <div class="portal-card">
+            <div class="portal-logo">💼</div>
+            <h3>Staff Portal</h3>
+            <p>Access your assigned tasks and provide technical solutions to users.</p>
+            <button class="btn-enter" onclick="openModal()">Solve Tasks</button>
+        </div>
+    </div>
+
+    <section class="about-section">
+        <h2>About TicketFlow</h2>
+        <p>TicketFlow is a comprehensive helpdesk solution designed to bridge the gap between users and technical support teams. We provide a centralized platform for incident reporting, real-time tracking, and efficient resolution management. Our mission is to ensure that no technical issue goes unresolved and every user receives the support they deserve.</p>
+    </section>
+
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close-x" onclick="closeModal()">&times;</span>
+            
+            <div id="loginSection">
+                <h2 style="margin-top:0;">Sign In</h2>
+                <input type="text" id="u" placeholder="Username">
+                <input type="password" id="p" placeholder="Password">
+                <button class="btn-enter" onclick="doLogin()">Login</button>
+                <p style="font-size:13px; text-align:center; margin-top:20px;">
+                    Need an account? <a href="javascript:void(0)" onclick="toggleAuth(false)" style="color:var(--primary); font-weight:bold; text-decoration:none;">Register Here</a>
+                </p>
+            </div>
+
+            <div id="regSection" style="display:none;">
+                <h2 style="margin-top:0;">Create Account</h2>
+                <input type="text" id="ru" placeholder="Username">
+                <input type="email" id="re" placeholder="Email Address">
+                <input type="password" id="rp" placeholder="Password">
+                <button class="btn-enter" onclick="doReg()">Register</button>
+                <p style="font-size:13px; text-align:center; margin-top:20px;">
+                    Already have an account? <a href="javascript:void(0)" onclick="toggleAuth(true)" style="color:var(--primary); font-weight:bold; text-decoration:none;">Login Here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <footer>
+        <div style="font-size: 13px; color: #888;">wamp-IT.com : Support Helpdesk @ 2026</div>
+        <div class="social-links">
+            <a href="#" class="social-icon" style="background: #3b5998;">f</a>
+            <a href="#" class="social-icon" style="background: #00acee;">t</a>
+            <a href="#" class="social-icon" style="background: #0077b5;">in</a>
+            <a href="#" class="social-icon" style="background: #dd4b39;">g+</a>
+            <a href="#" class="social-icon" style="background: #f57d00;">b</a>
+        </div>
+        <div style="font-weight: bold; color: var(--primary);">CUSTOMER-TICKET.COM</div>
+    </footer>
+
+    <script>
+        function showToast(msg) { 
+            const t = document.getElementById("toast"); 
+            t.innerText = msg; 
+            t.className = "show"; 
+            setTimeout(() => t.className = "", 3000); 
+        }
+
+        function openModal() { document.getElementById('authModal').style.display='flex'; }
+        function closeModal() { document.getElementById('authModal').style.display='none'; }
+
+        function toggleAuth(isLogin) {
+            document.getElementById('loginSection').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('regSection').style.display = isLogin ? 'none' : 'block';
+        }
+
+        async function doReg() {
+            const u = document.getElementById('ru').value;
+            const e = document.getElementById('re').value;
+            const p = document.getElementById('rp').value;
+            if(!u || !p) return showToast("Please fill all fields");
+
+            const res = await fetch(`http://localhost:8081/register`, {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: u, email: e, password: p})
+            });
+            if(res.ok) {
+                showToast("Registration Successful!");
+                toggleAuth(true);
+            } else {
+                showToast("Registration failed.");
+            }
+        }
+
+        async function doLogin() {
+            const u = document.getElementById('u').value;
+            const p = document.getElementById('p').value;
+            const res = await fetch(`http://localhost:8081/login`, {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: u, password: p})
+            });
+            if(res.ok) {
+                const data = await res.json();
+                localStorage.setItem("user", data.username);
+                window.location.href = data.role + "_dashboard.html";
+            } else {
+                showToast("Invalid Credentials");
+            }
+        }
+    </script>
+</body>
+</html>

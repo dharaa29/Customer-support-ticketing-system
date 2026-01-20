@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <style>
+        :root { --primary: #4b39b5; --bg: #f8f9fc; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 8%; background: white; border-bottom: 1px solid #eee; }
+        .container { padding: 40px 8%; }
+        .card { background: white; padding: 25px; border-radius: 8px; border: 1px solid #e0e0e0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; padding: 15px; color: #888; font-size: 12px; text-transform: uppercase; border-bottom: 2px solid #eee; }
+        td { padding: 15px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        .status-pill { padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        select { padding: 6px; border-radius: 4px; border: 1px solid #ddd; }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav>
+        <button onclick="window.location.href='index.html'" style="background:none; border:1px solid #ddd; padding:8px 16px; border-radius:4px; cursor:pointer;">← Back to Home</button>
+        <div style="font-weight:bold; color:var(--primary);">GLOBAL TICKET OVERSIGHT</div>
+        <button onclick="logout()" style="background:#ff7675; border:none; color:white; padding:8px 16px; border-radius:4px; cursor:pointer; font-weight:bold;">Logout</button>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2 style="margin:0;">Ticket Control Panel</h2>
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Status</th><th>User</th><th>Subject</th><th>Assign Staff</th><th>Action</th></tr>
+                </thead>
+                <tbody id="adminRows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function logout() { localStorage.removeItem("user"); window.location.href="index.html"; }
+        async function loadAll() {
+            const res = await fetch('http://localhost:8081/tickets');
+            const data = await res.json();
+            const rows = document.getElementById('adminRows');
+            rows.innerHTML = "";
+            data.forEach(t => {
+                const color = t.status === 'Resolved' ? 'background:#d1fae5; color:#065f46;' : 'background:#fef3c7; color:#92400e;';
+                rows.innerHTML += `<tr>
+                    <td>#${t.id}</td>
+                    <td><span class="status-pill" style="${color}">${t.status}</span></td>
+                    <td>${t.created_by}</td>
+                    <td>${t.title}</td>
+                    <td>
+                        <select id="staff-${t.id}">
+                            <option value="${t.assigned_to}">${t.assigned_to || 'Assign Agent'}</option>
+                            ${Array.from({length: 5}, (_, i) => `<option value="staff${i+1}">staff${i+1}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td><button class="btn-save" onclick="update(${t.id})">Save</button></td>
+                </tr>`;
+            });
+        }
+        async function update(id) {
+            const assigned_to = document.getElementById(`staff-${id}`).value;
+            await fetch(`http://localhost:8081/tickets/${id}`, {
+                method: 'PUT', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({assigned_to})
+            });
+            loadAll();
+        }
+        loadAll();
+    </script>
+</body>
+</html>
